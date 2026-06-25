@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KHEMET — AI Guide to the Grand Egyptian Museum</title>
+<meta name="description" content="KHEMET is an AI-powered tourist guide and artifact recognition platform for the Grand Egyptian Museum.">
+<link rel="icon" href="assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-cream: #F5EFE6;
+    --bg-panel: #FFFFFF;
+    --bg-dark: #2E2118;
+    --gold-bright: #E9C770;
+    --gold-deep: #C9A227;
+    --text-dark: #3B2A17;
+    --text-muted: #6B5B49;
+    --line: rgba(201, 162, 39, 0.3);
+    --radius: 14px;
+  }
+  
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  
+  body {
+    background: var(--bg-cream);
+    color: var(--text-dark);
+    font-family: 'Inter', sans-serif;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, .brand { font-family: 'Cinzel', serif; letter-spacing: 0.02em; }
+  a { color: inherit; text-decoration: none; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 28px; position: relative; z-index: 1; }
+
+  /* Hieroglyph divider */
+  .glyph-divider {
+    display: flex; align-items: center; justify-content: center; gap: 18px;
+    color: var(--gold-deep); font-size: 18px; margin: 40px auto;
+    letter-spacing: 10px;
+  }
+  .glyph-divider .rule { height: 1px; flex: 1; background: linear-gradient(90deg, transparent, var(--gold-deep), transparent); max-width: 140px; }
+
+  /* NAV */
+  header {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(46, 33, 24, 0.95);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+    color: #F5EFE6;
+  }
+  nav.wrap {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 28px;
+  }
+  .brand-group { display: flex; align-items: center; gap: 12px; }
+  .brand-group img { width: 42px; height: 42px; }
+  .brand { font-size: 20px; color: var(--gold-bright); font-weight: 700; }
+  .brand small { display: block; font-family: 'Inter', sans-serif; font-size: 10px; color: #B4A48A; letter-spacing: 0.12em; font-weight: 500; text-transform: uppercase; }
+  
+  nav ul { display: flex; gap: 32px; list-style: none; }
+  nav ul a { font-size: 14px; color: #B4A48A; transition: color .2s; font-weight: 500; }
+  nav ul a:hover { color: var(--gold-bright); }
+  
+  .nav-cta {
+    display: inline-block; padding: 9px 18px; border: 1px solid var(--gold-deep);
+    border-radius: 999px; font-size: 13px; color: var(--gold-bright)!important; font-weight: 600;
+  }
+  .navlinks-wrap { display: flex; align-items: center; gap: 36px; }
+
+  /* HERO */
+  .hero {
+    padding: 100px 0 90px;
+    position: relative;
+    background-image: linear-gradient(to right, rgba(46, 33, 24, 0.92) 0%, rgba(46, 33, 24, 0.5) 100%), url('assets/bg.png');
+    background-size: cover;
+    background-position: center;
+    color: #F5EFE6;
+  }
+  .hero-grid { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 40px; align-items: center; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--gold-bright); font-weight: 600; margin-bottom: 22px;
+  }
+  .hero h1 { font-size: 50px; line-height: 1.12; margin-bottom: 22px; font-weight: 600; }
+  .hero h1 span { color: var(--gold-bright); }
+  .hero p.lead { font-size: 17px; color: #D8C39A; max-width: 480px; margin-bottom: 34px; }
+  
+  .cta-row { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 18px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 13px 22px; border-radius: 10px; font-weight: 600; font-size: 14px;
+    border: 1px solid transparent; cursor: pointer; transition: transform .15s ease;
+  }
+  .btn:hover { transform: translateY(-2px); }
+  .btn-primary { background: var(--gold-deep); color: var(--bg-dark); }
+  .btn-large { padding: 18px 30px; font-size: 16px; border-radius: 12px; box-shadow: 0 10px 25px rgba(201, 162, 39, 0.2); }
+  .btn-store {
+    background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #FFF;
+    position: relative; backdrop-filter: blur(5px);
+  }
+  .btn-store .icon { font-size: 20px; line-height: 1; }
+  .btn-store .label-stack { display: flex; flex-direction: column; align-items: flex-start; }
+  .btn-store .label-stack small { font-size: 9px; color: #D8C39A; text-transform: uppercase; letter-spacing: 0.08em; }
+  .btn-store .label-stack strong { font-size: 14px; }
+  .hero-note { font-size: 12.5px; color: #B4A48A; }
+
+  /* Device Mockups for Hero */
+  .mockup-wrap { position: relative; width: 100%; height: 500px; margin-top: 0; }
+  .hero-mac-mockup {
+    position: absolute; top: 0; left: 0; width: 90%;
+    background: #1B140D; border-radius: 14px; overflow: hidden;
+    box-shadow: 0 35px 70px rgba(0,0,0,0.6); border: 1px solid rgba(255,255,255,0.15);
+  }
+  .hero-mac-header { height: 24px; background: #2E2118; display: flex; align-items: center; padding: 0 12px; gap: 6px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+  .hero-mac-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .hero-mac-dot.close { background: #FF5F56; } .hero-mac-dot.min { background: #FFBD2E; } .hero-mac-dot.max { background: #27C93F; }
+  .hero-mac-mockup img { width: 100%; display: block; transition: opacity 0.5s ease; }
+  
+  .hero-phone-mockup {
+    position: absolute; bottom: 0; right: 0; width: 38%; max-width: 220px;
+    background: #1B140D; border-radius: 36px; padding: 8px;
+    box-shadow: -20px 30px 60px rgba(0,0,0,0.7), inset 0 0 0 2px #4A3B2C; z-index: 10;
+  }
+  .hero-phone-notch {
+    position: absolute; top: 8px; left: 50%; transform: translateX(-50%);
+    width: 80px; height: 18px; background: #1B140D;
+    border-bottom-left-radius: 12px; border-bottom-right-radius: 12px; z-index: 2;
+  }
+  .hero-phone-mockup img { width: 100%; border-radius: 22px; display: block; transition: opacity 0.5s ease; }
+
+  /* SECTION HEADERS */
+  section { padding: 90px 0; }
+  .section-head { max-width: 620px; margin: 0 auto 56px; text-align: center; }
+  .section-head .eyebrow { justify-content: center; width: 100%; display: flex; color: var(--gold-deep); }
+  .section-head h2 { font-size: 34px; color: var(--text-dark); margin-bottom: 14px; }
+  .section-head p { color: var(--text-muted); font-size: 15.5px; }
+
+  /* INTERACTIVE SHOWCASE */
+  .interactive-showcase {
+    display: flex; align-items: center; gap: 60px; margin-bottom: 80px;
+  }
+  .interactive-showcase.reverse { flex-direction: row-reverse; }
+  .showcase-content { flex: 1; }
+  .showcase-content h3 { font-size: 32px; margin-bottom: 12px; color: var(--text-dark); }
+  .showcase-content p { font-size: 16px; color: var(--text-muted); margin-bottom: 30px; }
+  
+  .nav-buttons { display: flex; flex-direction: column; gap: 12px; }
+  .nav-btn {
+    padding: 16px 20px; background: var(--bg-panel); border: 1px solid var(--line);
+    border-radius: 12px; text-align: left; font-size: 16px; font-weight: 600;
+    color: var(--text-dark); cursor: pointer; transition: all 0.3s; font-family: 'Inter', sans-serif;
+  }
+  .nav-btn:hover { border-color: var(--gold-deep); transform: translateX(5px); }
+  .nav-btn.active {
+    background: var(--gold-deep); color: var(--bg-cream); border-color: var(--gold-deep);
+    box-shadow: 0 10px 20px rgba(201, 162, 39, 0.2);
+  }
+
+  .showcase-device { flex: 1.2; display: flex; justify-content: center; }
+  .showcase-device.phone-wrapper { flex: 0.8; }
+
+  .mac-window {
+    background: #2E2118; border-radius: 12px; overflow: hidden;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.1); border: 1px solid rgba(201, 162, 39, 0.3);
+  }
+  .mac-header {
+    height: 28px; background: #1B140D; display: flex; align-items: center; padding: 0 12px; gap: 6px;
+  }
+  .mac-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .mac-dot.close { background: #FF5F56; } .mac-dot.min { background: #FFBD2E; } .mac-dot.max { background: #27C93F; }
+  .mac-window img { width: 100%; display: block; }
+
+  .phone-mockup {
+    background: #1B140D; border-radius: 36px; padding: 10px;
+    box-shadow: 0 25px 50px rgba(0,0,0,0.2), inset 0 0 0 2px #4A3B2C;
+    position: relative;
+  }
+  .phone-notch {
+    position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+    width: 100px; height: 20px; background: #1B140D;
+    border-bottom-left-radius: 12px; border-bottom-right-radius: 12px; z-index: 2;
+  }
+  .phone-mockup img { width: 100%; border-radius: 28px; display: block; }
+
+  /* ABOUT */
+  .about-grid { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 60px; align-items: center; }
+  .about-grid h2 { font-size: 32px; margin-bottom: 18px; color: var(--text-dark); }
+  .about-grid p { color: var(--text-muted); margin-bottom: 16px; font-size: 15.5px; }
+  .stat-row { display: flex; gap: 30px; margin-top: 28px; flex-wrap: wrap; }
+  .stat { border-left: 2px solid var(--gold-deep); padding-left: 14px; }
+  .stat strong { display: block; font-size: 24px; color: var(--gold-deep); font-family: 'Cinzel', serif; }
+  .stat span { font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; }
+  .about-card {
+    background: var(--bg-panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 34px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+  }
+  .about-card ul { list-style: none; display: flex; flex-direction: column; gap: 18px; }
+  .about-card li { display: flex; gap: 14px; align-items: flex-start; font-size: 14.5px; color: var(--text-dark); }
+  .about-card li .ico { color: var(--gold-deep); font-size: 18px; flex-shrink: 0; }
+
+  /* FEATURES */
+  .feature-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; }
+  .feature-card {
+    background: var(--bg-panel); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 28px 24px; transition: transform .2s, box-shadow .2s;
+  }
+  .feature-card:hover { transform: translateY(-4px); box-shadow: 0 15px 30px rgba(0,0,0,0.05); }
+  .feature-card .glyph { font-size: 30px; color: var(--gold-deep); margin-bottom: 18px; display: block; }
+  .feature-card h3 { font-size: 17px; color: var(--text-dark); margin-bottom: 10px; font-weight: 600; }
+  .feature-card p { font-size: 13.5px; color: var(--text-muted); }
+
+  /* TEAM */
+  .team-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  .team-card {
+    background: var(--bg-panel); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 30px 26px; text-align: center;
+  }
+  .team-avatar {
+    width: 62px; height: 62px; border-radius: 50%; margin: 0 auto 16px;
+    background: linear-gradient(135deg, var(--gold-bright), var(--gold-deep));
+    display: flex; align-items: center; justify-content: center; font-family: 'Cinzel', serif;
+    font-weight: 700; color: #1B140D; font-size: 20px;
+  }
+  .team-card h3 { font-size: 15px; color: var(--text-dark); margin-bottom: 4px; }
+  .team-card span { font-size: 12px; color: var(--gold-deep); text-transform: uppercase; letter-spacing: 0.05em; }
+
+  /* DOWNLOAD CTA */
+  .cta-band {
+    background: var(--bg-dark); border-radius: 24px;
+    padding: 60px 50px; text-align: center; position: relative; overflow: hidden;
+    color: #F5EFE6;
+  }
+  .cta-band::after {
+    content: "𓁹 𓆣 𓅓 𓊪 𓉐 𓏏 𓊖"; position: absolute; bottom: -10px; left: 0; right: 0; text-align: center;
+    font-size: 60px; color: var(--gold-deep); opacity: 0.06; letter-spacing: 30px; white-space: nowrap;
+  }
+  .cta-band h2 { font-size: 30px; margin-bottom: 14px; position: relative; }
+  .cta-band p { color: #D8C39A; max-width: 480px; margin: 0 auto 30px; position: relative; }
+  .cta-band .cta-row { justify-content: center; position: relative; }
+
+  footer { border-top: 1px solid var(--line); padding: 40px 0; background: var(--bg-panel); }
+  .footer-grid { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
+  .footer-links { display: flex; gap: 24px; font-size: 13px; color: var(--text-muted); }
+  .footer-links a:hover { color: var(--gold-deep); }
+  .footer-copy { font-size: 12px; color: var(--text-muted); margin-top: 6px; }
+
+  @media (max-width: 900px) {
+    .hero-grid, .about-grid { grid-template-columns: 1fr; }
+    .feature-grid { grid-template-columns: repeat(2, 1fr); }
+    .team-grid { grid-template-columns: 1fr; }
+    .interactive-showcase, .interactive-showcase.reverse { flex-direction: column; gap: 40px; }
+    nav ul { display: none; }
+    .hero h1 { font-size: 36px; }
+    .float-tag { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <nav class="wrap">
+    <div class="brand-group">
+      <img src="assets/logo.png" alt="KHEMET logo">
+      <div class="brand">KHEMET<small>Grand Egyptian Museum Guide</small></div>
+    </div>
+    <div class="navlinks-wrap">
+      <ul>
+        <li><a href="#showcase">Gallery</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#features">Features</a></li>
+        <li><a href="#team">Team</a></li>
+      </ul>
+      <a class="nav-cta" href="https://khemetai.com">Visit Website</a>
+    </div>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <div class="eyebrow">Graduation Project · Faculty of Computers &amp; AI</div>
+        <h1>Walk through 5,000 years of history, <span>guided by AI.</span></h1>
+        <p class="lead">KHEMET recognizes artifacts as you point your camera, answers your questions in your own language, and helps you find your way through the Grand Egyptian Museum.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary btn-large" href="https://khemetai.com">Visit the web app →</a>
+        </div>
+        <div class="cta-row">
+          <a class="btn btn-store" href="#" onclick="alert('iOS App coming soon!')">
+            <span class="label-stack"><small>Download on the</small><strong>App Store</strong></span>
+          </a>
+          <a class="btn btn-store" href="#" onclick="alert('Android App coming soon!')">
+            <span class="icon">▶</span>
+            <span class="label-stack"><small>Get it on</small><strong>Google Play</strong></span>
+          </a>
+        </div>
+      </div>
+
+      <div class="mockup-wrap">
+        <div class="hero-mac-mockup">
+          <div class="hero-mac-header">
+            <div class="hero-mac-dot close"></div><div class="hero-mac-dot min"></div><div class="hero-mac-dot max"></div>
+          </div>
+          <img id="hero-mac-img" src="assets/media__1782399928613.png" alt="Khemet Web App">
+        </div>
+        <div class="hero-phone-mockup">
+          <div class="hero-phone-notch"></div>
+          <img id="hero-phone-img" src="assets/media__1782400295101.jpg" alt="Khemet Mobile App">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INTERACTIVE SHOWCASE -->
+  <section id="showcase" style="padding-top: 120px;">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">Interactive Platform</div>
+        <h2>See KHEMET in Action</h2>
+        <p>A seamless experience across all your devices.</p>
+      </div>
+
+      <!-- Web Showcase -->
+      <div class="interactive-showcase">
+        <div class="showcase-content">
+          <h3>The Web Platform</h3>
+          <p>Experience the Grand Egyptian Museum from anywhere in the world with our responsive web application.</p>
+          <div class="nav-buttons">
+            <button class="nav-btn active" onclick="changeImage('web-img', 'assets/media__1782399928613.png', this)">Homepage Experience</button>
+            <button class="nav-btn" onclick="changeImage('web-img', 'assets/media__1782399928688.png', this)">Museum Collection</button>
+            <button class="nav-btn" onclick="changeImage('web-img', 'assets/media__1782399978748.png', this)">AI Artifact Scanner</button>
+            <button class="nav-btn" onclick="changeImage('web-img', 'assets/media__1782400002486.png', this)">Interactive AI Guide</button>
+          </div>
+        </div>
+        <div class="showcase-device">
+          <div class="mac-window">
+            <div class="mac-header">
+              <div class="mac-dot close"></div><div class="mac-dot min"></div><div class="mac-dot max"></div>
+            </div>
+            <img id="web-img" src="assets/media__1782399928613.png" alt="Web App" style="transition: opacity 0.2s ease;">
+          </div>
+        </div>
+      </div>
+
+      <!-- Mobile Showcase -->
+      <div class="interactive-showcase reverse">
+        <div class="showcase-content">
+          <h3>The Mobile App</h3>
+          <p>Your personal AI guide in your pocket. Scan artifacts and translate hieroglyphs right inside the museum.</p>
+          <div class="nav-buttons">
+            <button class="nav-btn active" onclick="changeImage('mobile-img', 'assets/media__1782400295101.jpg', this)">Welcome Screen</button>
+            <button class="nav-btn" onclick="changeImage('mobile-img', 'assets/media__1782400295166.jpg', this)">Digital Journey</button>
+            <button class="nav-btn" onclick="changeImage('mobile-img', 'assets/media__1782400322516.jpg', this)">Artifact Collection</button>
+            <button class="nav-btn" onclick="changeImage('mobile-img', 'assets/media__1782400322520.jpg', this)">Audio Stories</button>
+          </div>
+        </div>
+        <div class="showcase-device phone-wrapper">
+          <div class="phone-mockup" style="max-width: 280px; width: 100%;">
+            <div class="phone-notch"></div>
+            <img id="mobile-img" src="assets/media__1782400295101.jpg" alt="Mobile App" style="transition: opacity 0.2s ease;">
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap"><div class="glyph-divider"><div class="rule"></div>𓂀 𓆓 𓊖<div class="rule"></div></div></div>
+
+  <section id="about">
+    <div class="wrap about-grid">
+      <div>
+        <div class="eyebrow">What is KHEMET</div>
+        <h2>One app, the whole museum, in any language you speak.</h2>
+        <p>The Grand Egyptian Museum holds over 100,000 artifacts — far more than any single tour can cover. KHEMET puts a knowledgeable guide in every visitor's pocket: a computer-vision model identifies what you're looking at, and a multilingual RAG-powered chatbot tells you its story on the spot.</p>
+        <p>Built as a graduation project at the Faculty of Computers &amp; AI, University of Sadat City, KHEMET pairs a Flutter mobile app and React web platform with a Node.js and PostgreSQL backend.</p>
+        <div class="stat-row">
+          <div class="stat"><strong>800+</strong><span>Hieroglyph classes detected</span></div>
+          <div class="stat"><strong>4</strong><span>Languages supported</span></div>
+          <div class="stat"><strong>1</strong><span>Museum, fully mapped</span></div>
+        </div>
+      </div>
+      <div class="about-card">
+        <ul>
+          <li><span class="ico">𓂀</span> Point your camera at any artifact for instant identification and context.</li>
+          <li><span class="ico">𓆓</span> Ask follow-up questions and get answers grounded in real museum records.</li>
+          <li><span class="ico">𓊖</span> Navigate the museum floor with an interactive, room-by-room map.</li>
+          <li><span class="ico">𓋹</span> Translate hieroglyphic inscriptions as you encounter them.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap"><div class="glyph-divider"><div class="rule"></div>𓋹 𓅓 𓏏<div class="rule"></div></div></div>
+
+  <section id="features">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">Inside the app</div>
+        <h2>What KHEMET does for every visitor</h2>
+        <p>Four systems working together, from the moment you walk in to the moment you leave with a story to tell.</p>
+      </div>
+      <div class="feature-grid">
+        <div class="feature-card">
+          <span class="glyph">𓁹</span>
+          <h3>Artifact Recognition</h3>
+          <p>A computer-vision model trained on the museum's collection identifies objects from a single photo.</p>
+        </div>
+        <div class="feature-card">
+          <span class="glyph">𓆓</span>
+          <h3>Multilingual Guide</h3>
+          <p>A RAG-powered chatbot answers questions about any artifact, grounded in curated museum content.</p>
+        </div>
+        <div class="feature-card">
+          <span class="glyph">𓊖</span>
+          <h3>Interactive Map</h3>
+          <p>A floor-by-floor map of the museum helps visitors find galleries, exhibits, and amenities.</p>
+        </div>
+        <div class="feature-card">
+          <span class="glyph">𓋹</span>
+          <h3>Hieroglyph Translation</h3>
+          <p>Point at an inscription and KHEMET reads it back to you, decoded into modern language.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap"><div class="glyph-divider"><div class="rule"></div>𓊪 𓏏 𓉐<div class="rule"></div></div></div>
+
+  <section id="team">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">Built by</div>
+        <h2>The team behind KHEMET</h2>
+        <p>A graduation project from the Faculty of Computers &amp; AI, University of Sadat City.</p>
+      </div>
+      <div class="team-grid">
+        <div class="team-card">
+          <div class="team-avatar">SS</div>
+          <h3>Dr. Sara Shehab</h3>
+          <span>Supervisor</span>
+        </div>
+        <div class="team-card">
+          <div class="team-avatar">AS</div>
+          <h3>Eng. Abanoub Shawky</h3>
+          <span>Supervisor</span>
+        </div>
+        <div class="team-card">
+          <div class="team-avatar">K</div>
+          <h3>KHEMET Team</h3>
+          <span>Student Developers</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="download">
+    <div class="wrap">
+      <div class="cta-band">
+        <h2>Be the first to try KHEMET</h2>
+        <p>The web platform, iOS app, and Android app are all in active development. Check back here for live links.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://khemetai.com">Visit website</a>
+          <a class="btn btn-store" href="#" onclick="alert('iOS App coming soon!')">
+            <span class="label-stack"><small>Download on the</small><strong>App Store</strong></span>
+          </a>
+          <a class="btn btn-store" href="#" onclick="alert('Android App coming soon!')">
+            <span class="label-stack"><small>Get it on</small><strong>Google Play</strong></span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap footer-grid">
+    <div>
+      <div class="brand-group">
+        <img src="assets/logo.png" alt="KHEMET logo">
+        <div class="brand">KHEMET</div>
+      </div>
+      <div class="footer-copy">© 2026 KHEMET. Graduation project, University of Sadat City.</div>
+    </div>
+    <div class="footer-links">
+      <a href="#about">About</a>
+      <a href="#features">Features</a>
+      <a href="#team">Team</a>
+      <a href="https://github.com/" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  function changeImage(imgId, src, btn) {
+    const img = document.getElementById(imgId);
+    img.style.opacity = 0.5;
+    
+    setTimeout(() => {
+      img.src = src;
+      img.style.opacity = 1;
+    }, 150);
+
+    const buttons = btn.parentElement.getElementsByClassName('nav-btn');
+    for(let i=0; i<buttons.length; i++) {
+      buttons[i].classList.remove('active');
+    }
+    btn.classList.add('active');
+  }
+
+  // Automatic slideshow for Hero mockups
+  const webImages = [
+    'assets/media__1782399928613.png',
+    'assets/media__1782399928688.png',
+    'assets/media__1782399978748.png',
+    'assets/media__1782400002486.png'
+  ];
+  const mobileImages = [
+    'assets/media__1782400295101.jpg',
+    'assets/media__1782400295166.jpg',
+    'assets/media__1782400322516.jpg',
+    'assets/media__1782400322520.jpg'
+  ];
+  let currentImageIdx = 0;
+
+  setInterval(() => {
+    currentImageIdx = (currentImageIdx + 1) % webImages.length;
+    
+    const macImg = document.getElementById('hero-mac-img');
+    const phoneImg = document.getElementById('hero-phone-img');
+    
+    if(macImg && phoneImg) {
+      macImg.style.opacity = 0.5;
+      phoneImg.style.opacity = 0.5;
+      
+      setTimeout(() => {
+        macImg.src = webImages[currentImageIdx];
+        phoneImg.src = mobileImages[currentImageIdx];
+        macImg.style.opacity = 1;
+        phoneImg.style.opacity = 1;
+      }, 250);
+    }
+  }, 4000);
+</script>
+
+</body>
+</html>
